@@ -107,13 +107,7 @@ export function HomepageCarousel({ showFallback = true }) {
     }
   };
 
-  if (loading) {
-    return showFallback ? (
-      <div className="w-full bg-forest/10 aspect-[16/9] md:aspect-[1920/800] animate-pulse" />
-    ) : null;
-  }
-
-  if (failed || posters.length === 0) {
+  if (loading || failed || posters.length === 0) {
     return showFallback ? <FallbackHero /> : null;
   }
 

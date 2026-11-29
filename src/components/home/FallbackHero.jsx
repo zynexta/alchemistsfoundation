@@ -38,10 +38,12 @@ export function FallbackHero() {
         src="/hero-banner.webp"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-95"
+        loading="eager"
+        fetchPriority="high"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E261E]/95 via-[#102C23]/88 to-[#102C23]/75 lg:bg-gradient-to-r lg:from-[#0E261E]/96 lg:via-[#14362B]/82 lg:to-[#102C23]/35"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E261E]/72 via-[#102C23]/60 to-[#102C23]/55 lg:bg-gradient-to-r lg:from-[#0E261E]/96 lg:via-[#14362B]/82 lg:to-[#102C23]/35"
         aria-hidden="true"
       />
 
