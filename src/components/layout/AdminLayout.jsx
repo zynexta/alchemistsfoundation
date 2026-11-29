@@ -59,6 +59,10 @@ export function AdminLayout() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      setTimeout(() => {
+        setPwOpen(false);
+        setPwMsg('');
+      }, 900);
     } catch (err) {
       setPwErr(err.response?.data?.message || 'Failed to update password.');
     } finally {
