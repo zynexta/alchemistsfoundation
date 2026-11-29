@@ -1,29 +1,26 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Flower2, Heart, Leaf } from 'lucide-react';
+import { ArrowRight, HandHeart, Heart, Leaf, Sprout } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useDonationModal } from '../../context/DonationModalContext.jsx';
 
 const HERO_CARDS = [
   {
-    title: 'Siddha Learning',
-    subtitle: 'Traditional healing & life sciences',
-    to: '/siddha-catalogue',
-    icon: Leaf,
-    image: '/siddha-card-bg.webp',
+    key: 'initiatives',
+    to: '/#social-initiatives',
+    icon: HandHeart,
+    image: '/hero-social-initiatives.webp',
   },
   {
-    title: 'Yoga Classes',
-    subtitle: 'Wellness for body, mind and life',
-    to: '/yoga-classes',
-    icon: Flower2,
-    image: '/yoga-card-bg.webp',
+    key: 'projects',
+    to: '/projects',
+    icon: Sprout,
+    image: '/hero-our-projects.webp',
   },
   {
-    title: 'Courses & Workshops',
-    subtitle: 'Short & long-term learning programs',
-    to: '/courses',
-    icon: BookOpen,
-    image: '/courses-card-bg.webp',
+    key: 'support',
+    to: '/donate',
+    icon: Heart,
+    image: '/hero-support-mission.webp',
   },
 ];
 
@@ -32,125 +29,134 @@ export function FallbackHero() {
   const { openDonationModal } = useDonationModal();
 
   return (
-    <section className="relative overflow-hidden border-b border-forest/15 bg-forest-dark text-white lg:flex lg:min-h-[600px] lg:items-center">
-      {/* Clean Hero Background Image with directional readability gradient */}
+    <section className="relative w-full overflow-hidden border-b border-forest/15 bg-forest-dark text-white lg:flex lg:min-h-[600px] lg:items-center">
+      {/* Social-Service Hero Background Image with directional readability gradient */}
       <img
         src="/hero-banner.webp"
         alt=""
         aria-hidden="true"
         loading="eager"
-        fetchPriority="high"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
+        fetchpriority="high"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-100 sm:object-center"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E261E]/72 via-[#102C23]/60 to-[#102C23]/55 lg:bg-gradient-to-r lg:from-[#0E261E]/96 lg:via-[#14362B]/82 lg:to-[#102C23]/35"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0C221A]/76 via-[#0F2A21]/66 to-[#102C23]/60 lg:bg-gradient-to-r lg:from-[#0E261E]/95 lg:via-[#14362B]/80 lg:to-[#102C23]/30"
         aria-hidden="true"
       />
 
-      <div className="container-editorial relative pt-12 pb-10 sm:py-20 lg:py-28">
-        <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-12">
+      <div className="container-editorial relative w-full pt-8 pb-8 sm:py-20 lg:py-28">
+        <div className="grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-12">
           {/* Left Content */}
-          <div className="space-y-5 lg:col-span-6">
-            <div className="flex items-center gap-3 text-xs font-medium tracking-wide text-white/90 sm:text-sm">
-              <Leaf className="h-4 w-4 shrink-0 text-gold" />
-              <span>Academy of Alchemists Foundation</span>
+          <div className="min-w-0 space-y-4 lg:col-span-6">
+            <div className="flex items-start gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold sm:items-center sm:gap-2.5 sm:text-xs sm:tracking-[0.16em]">
+              <Leaf className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold sm:mt-0 sm:h-4 sm:w-4" />
+              <span className="leading-snug">{t.hero.eyebrow}</span>
             </div>
 
-            <h1 className="font-serif text-3xl font-semibold leading-[1.15] tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[2.75rem]">
+            <h1 className="font-serif text-[clamp(1.5rem,6.2vw,2.25rem)] font-bold leading-[1.18] tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[2.75rem]">
               {t.hero.headlineTop}
               <span className="mt-1 block italic text-gold">{t.hero.headlineGold}</span>
             </h1>
 
-            <p className="max-w-xl text-sm font-normal leading-relaxed text-white/95 drop-shadow-sm sm:text-base">
-              {t.hero.centreTagline}
+            <p className="max-w-xl !text-[14px] font-normal leading-[1.6] text-white/95 drop-shadow-sm sm:!text-base">
+              {t.hero.subtitle}
             </p>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
+            <p className="!text-[12px] font-medium leading-snug text-white/90 drop-shadow-sm">
+              {t.hero.badge}
+            </p>
+
+            <div className="grid grid-cols-1 gap-3 pt-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
               <button
                 type="button"
                 onClick={() => openDonationModal()}
-                className="btn-gold justify-center whitespace-nowrap px-3 py-2.5 text-xs sm:px-6 sm:py-3 sm:text-base"
+                className="btn-gold min-h-[44px] w-full justify-center whitespace-nowrap px-3 py-2.5 text-[12.5px] min-[390px]:px-4 min-[390px]:text-[13.5px] sm:w-auto sm:px-6 sm:py-3 sm:text-base"
               >
-                <Heart className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                {t.hero.primaryCta}
+                <Heart className="h-4 w-4 shrink-0" />
+                <span>{t.hero.primaryCta}</span>
               </button>
               <Link
-                to="/courses"
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-white/35 bg-forest-dark/40 px-3 py-2.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/10 sm:gap-2 sm:px-5 sm:py-3 sm:text-base"
+                to="/projects"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-white/40 bg-[#0F2C22]/85 px-3 py-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-white/10 min-[390px]:px-4 min-[390px]:text-[13.5px] sm:w-auto sm:gap-2 sm:bg-forest-dark/40 sm:px-5 sm:py-3 sm:text-base"
               >
-                {t.hero.explorePrograms}
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span>{t.hero.secondaryCta}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
             </div>
           </div>
 
           {/* Right Interactive Cards */}
-          <div className="grid gap-2.5 sm:grid-cols-3 sm:gap-4 lg:col-span-6">
-            {HERO_CARDS.map(({ title, subtitle, to, icon: Icon, image }, idx) => {
+          <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 lg:col-span-6">
+            {HERO_CARDS.map(({ key, to, icon: Icon, image }) => {
               const cardText =
-                idx === 0
-                  ? { t: t.hero.cards.siddhaTitle, s: t.hero.cards.siddhaSub }
-                  : idx === 1
-                    ? { t: t.hero.cards.yogaTitle, s: t.hero.cards.yogaSub }
-                    : { t: t.hero.cards.coursesTitle, s: t.hero.cards.coursesSub };
+                key === 'initiatives'
+                  ? { title: t.hero.cards.initiativesTitle, sub: t.hero.cards.initiativesSub }
+                  : key === 'projects'
+                    ? { title: t.hero.cards.projectsTitle, sub: t.hero.cards.projectsSub }
+                    : { title: t.hero.cards.supportTitle, sub: t.hero.cards.supportSub };
+
               return (
-              <Link
-                key={title}
-                to={to}
-                className="group relative flex min-h-[88px] flex-col justify-end overflow-hidden rounded-xl border border-white/40 bg-[#12372B] shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-gold/80 sm:min-h-[268px] sm:rounded-2xl sm:border-white/45"
-              >
-                {/* Upper photographic artwork (edge-to-edge top 58% on sm+, full card on mobile) */}
-                <div className="pointer-events-none absolute inset-0 overflow-hidden sm:inset-x-0 sm:bottom-auto sm:top-0 sm:h-[58%]">
-                  <img
-                    src={image}
-                    alt=""
+                <Link
+                  key={key}
+                  to={to}
+                  className="group relative flex min-h-[92px] w-full min-w-0 flex-col justify-center overflow-hidden rounded-xl border border-gold/35 bg-[#12372B] shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-gold/80 sm:min-h-[268px] sm:justify-end sm:rounded-2xl sm:border-white/45"
+                >
+                  {/* Card Background Image */}
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden sm:inset-x-0 sm:bottom-auto sm:top-0 sm:h-[58%]">
+                    <img
+                      src={image}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+
+                  {/* Smooth bottom-to-top forest-green gradient overlay (desktop/tablet) */}
+                  <div
+                    className="pointer-events-none absolute inset-0 hidden sm:block"
+                    style={{
+                      background:
+                        'linear-gradient(to top, rgba(18,55,43,1) 0%, rgba(18,55,43,1) 42%, rgba(18,55,43,0.82) 53%, rgba(18,55,43,0.32) 66%, rgba(18,55,43,0.04) 80%, transparent 100%)',
+                    }}
                     aria-hidden="true"
-                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
-                </div>
+                  {/* Mobile horizontal overlay for controlled image visibility & readability */}
+                  <div
+                    className="pointer-events-none absolute inset-0 sm:hidden"
+                    style={{
+                      background:
+                        'linear-gradient(to right, rgba(12,34,26,0.88) 0%, rgba(15,42,33,0.74) 55%, rgba(16,44,35,0.38) 100%)',
+                    }}
+                    aria-hidden="true"
+                  />
 
-                {/* Smooth bottom-to-top forest-green gradient overlay (desktop/tablet) */}
-                <div
-                  className="pointer-events-none absolute inset-0 hidden sm:block"
-                  style={{
-                    background:
-                      'linear-gradient(to top, rgba(18,55,43,1) 0%, rgba(18,55,43,1) 42%, rgba(18,55,43,0.82) 53%, rgba(18,55,43,0.32) 66%, rgba(18,55,43,0.04) 80%, transparent 100%)',
-                  }}
-                  aria-hidden="true"
-                />
-                {/* Mobile horizontal overlay for compact card readability */}
-                <div
-                  className="pointer-events-none absolute inset-0 sm:hidden"
-                  style={{
-                    background:
-                      'linear-gradient(to right, rgba(18,55,43,0.95) 0%, rgba(18,55,43,0.85) 60%, rgba(18,55,43,0.5) 100%)',
-                  }}
-                  aria-hidden="true"
-                />
-
-                {/* Card content — rendered exclusively by React */}
-                <div className="relative z-10 flex w-full items-center justify-between gap-3 p-3.5 sm:flex sm:flex-col sm:items-stretch sm:justify-end sm:p-4 sm:pt-28">
-                  <div className="flex items-center gap-3 sm:block">
+                  {/* Card content: 3-column CSS Grid on mobile, vertical stack on sm+ */}
+                  <div className="relative z-10 grid w-full grid-cols-[auto_1fr_auto] items-center gap-3.5 p-4 sm:flex sm:flex-col sm:items-stretch sm:justify-end sm:gap-0 sm:p-4 sm:pt-28">
                     <Icon className="h-5 w-5 shrink-0 stroke-[1.75] text-gold sm:mb-2 sm:h-6 sm:w-6" />
-                    <div>
-                      <h2 className="font-sans text-base font-semibold leading-tight text-white sm:flex sm:min-h-[2.75rem] sm:items-end sm:text-lg">
-                        {cardText.t}
+
+                    <div className="min-w-0">
+                      <h2 className="font-sans !text-[16px] font-bold leading-snug text-white sm:flex sm:min-h-[2.75rem] sm:items-end sm:!text-lg">
+                        {cardText.title}
                       </h2>
-                      <p className="mt-0.5 text-[11px] leading-snug text-white/80 sm:hidden">
-                        {cardText.s}
+                      <p className="mt-1 !text-[13px] leading-snug text-white/85 sm:hidden">
+                        {cardText.sub}
                       </p>
                     </div>
-                  </div>
-                  <div className="flex items-end justify-between gap-2 sm:mt-1.5">
-                    <p className="hidden text-[11px] leading-snug text-white/80 sm:block">
-                      {cardText.s}
-                    </p>
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/60 text-white transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-ink">
+
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/60 text-white transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-ink sm:hidden">
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>
+
+                    <div className="hidden items-end justify-between gap-2 sm:mt-1.5 sm:flex">
+                      <p className="!text-[11px] leading-snug text-white/80">
+                        {cardText.sub}
+                      </p>
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/60 text-white transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-ink">
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
               );
             })}
           </div>

@@ -23,8 +23,8 @@ export default {
         muted: '#66736B',
       },
       fontFamily: {
-        sans: ['Jost', 'Outfit', 'Century Gothic', 'system-ui', 'sans-serif'],
-        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+        sans: ['Century Gothic', 'Jost', 'Outfit', 'Noto Sans Malayalam', 'system-ui', 'sans-serif'],
+        serif: ['Century Gothic', 'Jost', 'Outfit', 'Noto Sans Malayalam', 'system-ui', 'sans-serif'],
       },
     },
   },

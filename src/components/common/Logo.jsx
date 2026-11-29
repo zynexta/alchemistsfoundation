@@ -9,7 +9,7 @@ export function Logo({ className = 'h-10 w-10', showText = true, lightText = fal
       {showText && (
         <div className="leading-tight">
           <span
-            className={`block font-serif text-sm font-semibold tracking-wide sm:text-lg ${
+            className={`block truncate font-serif text-sm font-semibold tracking-wide sm:text-base lg:text-[15px] xl:text-lg ${
               lightText ? 'text-white' : 'text-forest'
             }`}
           >

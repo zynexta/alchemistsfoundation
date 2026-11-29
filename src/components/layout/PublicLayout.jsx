@@ -8,7 +8,7 @@ export function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-ivory text-ink">
       <Header />
-      <main className="flex-1 pt-2 sm:pt-0">
+      <main className="flex-1">
         <Outlet />
       </main>
       <Footer />
