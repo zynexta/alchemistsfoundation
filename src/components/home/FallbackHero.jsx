@@ -37,14 +37,24 @@ export function FallbackHero() {
         aria-hidden="true"
         loading="eager"
         fetchpriority="high"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-100 sm:object-center"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_center] sm:object-center"
       />
+      {/* Mobile vertical gradient overlay for strong top text contrast & natural lower image visibility */}
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0C221A]/76 via-[#0F2A21]/66 to-[#102C23]/60 lg:bg-gradient-to-r lg:from-[#0E261E]/95 lg:via-[#14362B]/80 lg:to-[#102C23]/30"
+        className="pointer-events-none absolute inset-0 lg:hidden"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(7, 35, 25, 0.84) 0%, rgba(7, 35, 25, 0.76) 35%, rgba(7, 35, 25, 0.48) 65%, rgba(7, 35, 25, 0.32) 100%)',
+        }}
+        aria-hidden="true"
+      />
+      {/* Desktop directional gradient overlay */}
+      <div
+        className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#0E261E]/95 via-[#14362B]/80 to-[#102C23]/30 lg:block"
         aria-hidden="true"
       />
 
-      <div className="container-editorial relative w-full pt-8 pb-8 sm:py-20 lg:py-28">
+      <div className="container-editorial relative w-full pt-[52px] pb-8 sm:py-20 lg:py-28">
         <div className="grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-12">
           {/* Left Content */}
           <div className="min-w-0 space-y-4 lg:col-span-6">
@@ -125,7 +135,7 @@ export function FallbackHero() {
                     className="pointer-events-none absolute inset-0 sm:hidden"
                     style={{
                       background:
-                        'linear-gradient(to right, rgba(12,34,26,0.88) 0%, rgba(15,42,33,0.74) 55%, rgba(16,44,35,0.38) 100%)',
+                        'linear-gradient(90deg, rgba(7, 35, 25, 0.90) 0%, rgba(7, 35, 25, 0.78) 58%, rgba(7, 35, 25, 0.42) 100%)',
                     }}
                     aria-hidden="true"
                   />

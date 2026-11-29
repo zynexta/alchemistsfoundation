@@ -23,7 +23,7 @@ export function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-2 xl:gap-3.5 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-4 xl:gap-6 lg:flex" aria-label="Main navigation">
           <NavLink to="/" className={navLinkClass} end>
             {t.nav.home}
           </NavLink>
@@ -33,18 +33,12 @@ export function Header() {
           <NavLink to="/projects" className={navLinkClass}>
             {t.nav.projects}
           </NavLink>
-          <Link
-            to="/#social-initiatives"
-            className="whitespace-nowrap text-[12.5px] xl:text-[13.5px] font-medium text-ink/80 transition-colors hover:text-forest"
-          >
-            {t.nav.socialInitiatives}
-          </Link>
 
           {/* Education & Wellness Dropdown */}
           <div className="group relative">
             <button
               type="button"
-              className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-[12.5px] font-medium text-ink/80 hover:text-forest xl:text-[13.5px]"
+              className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-[13px] font-medium text-ink/80 hover:text-forest xl:text-sm"
             >
               {t.nav.educationWellness}
               <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-hover:rotate-180" />
@@ -77,16 +71,22 @@ export function Header() {
             </div>
           </div>
 
-          {/* Knowledge & Research Dropdown */}
+          {/* More Dropdown */}
           <div className="group relative">
             <button
               type="button"
-              className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-[12.5px] font-medium text-ink/80 hover:text-forest xl:text-[13.5px]"
+              className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-[13px] font-medium text-ink/80 hover:text-forest xl:text-sm"
             >
-              {t.nav.research}
+              {t.nav.more}
               <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-hover:rotate-180" />
             </button>
-            <div className="invisible absolute left-0 top-full z-50 w-64 rounded-md border border-forest/10 bg-white py-2 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+            <div className="invisible absolute right-0 top-full z-50 w-64 rounded-md border border-forest/10 bg-white py-2 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+              <Link
+                to="/#social-initiatives"
+                className="block px-4 py-2 text-sm text-ink hover:bg-ivory hover:text-forest"
+              >
+                {t.nav.socialInitiatives}
+              </Link>
               <Link
                 to="/research"
                 className="block px-4 py-2 text-sm text-ink hover:bg-ivory hover:text-forest"
@@ -99,19 +99,6 @@ export function Header() {
               >
                 {t.nav.catalogue}
               </Link>
-            </div>
-          </div>
-
-          {/* More Dropdown */}
-          <div className="group relative">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-[12.5px] font-medium text-ink/80 hover:text-forest xl:text-[13.5px]"
-            >
-              {t.nav.more}
-              <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-hover:rotate-180" />
-            </button>
-            <div className="invisible absolute right-0 top-full z-50 w-48 rounded-md border border-forest/10 bg-white py-2 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
               <Link
                 to="/gallery"
                 className="block px-4 py-2 text-sm text-ink hover:bg-ivory hover:text-forest"
