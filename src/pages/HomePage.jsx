@@ -399,15 +399,15 @@ export function HomePage() {
       </section>
 
       {/* 08. Education & Traditional Knowledge + 09. Upcoming Yoga Classes */}
-      <section className="border-t border-forest/10 bg-white pt-16 sm:pt-20">
+      <section className="border-t border-forest/10 bg-white py-10 sm:py-16">
         <div className="container-editorial text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-leaf">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-leaf sm:text-xs">
             {t.sections.educationEyebrow}
           </span>
-          <h2 className="mt-2 font-serif text-3xl font-semibold text-forest sm:text-4xl">
+          <h2 className="mt-2 font-serif text-2xl font-semibold leading-tight text-forest sm:text-3xl lg:text-4xl">
             {t.sections.educationHeading}
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted">
+          <p className="mx-auto mt-3 max-w-2xl text-[13px] leading-relaxed text-muted sm:text-sm">
             Alongside our core social welfare and sustainability projects, the foundation offers structured Yoga, traditional wellness courses, and knowledge preservation programmes.
           </p>
         </div>

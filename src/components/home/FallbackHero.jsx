@@ -40,7 +40,7 @@ export function FallbackHero() {
           src="/hero-banner-mobile.webp"
           alt=""
           loading="eager"
-          fetchPriority="high"
+          fetchpriority="high"
           className="h-full w-full object-cover object-[50%_18%]"
         />
         {/* Top: very light so photo is clearly visible in top 180–220px */}
@@ -66,7 +66,7 @@ export function FallbackHero() {
         alt=""
         aria-hidden="true"
         loading="eager"
-        fetchPriority="high"
+        fetchpriority="high"
         className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-[right_center] lg:block"
       />
       <div
