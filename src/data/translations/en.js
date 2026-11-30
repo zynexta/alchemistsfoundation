@@ -26,17 +26,17 @@ export const en = {
     headlineTop: 'Empowering Communities.',
     headlineGold: 'Transforming Lives.',
     subtitle:
-      'Academy of Alchemists Foundation is dedicated to social welfare, community development, traditional knowledge preservation and building a sustainable future through education and compassionate action.',
+      'Academy of Alchemists Foundation is committed to social welfare, community development, and building a sustainable future through compassionate action.',
     primaryCta: 'Donate Now',
     secondaryCta: 'Explore Our Projects',
     explorePrograms: 'Explore Programs',
     cards: {
       initiativesTitle: 'Social Initiatives',
-      initiativesSub: 'Supporting communities through compassionate action.',
+      initiativesSub: 'Education, health and welfare support.',
       projectsTitle: 'Our Projects',
-      projectsSub: 'Working towards a sustainable and inclusive future.',
+      projectsSub: 'Community development & sustainability.',
       supportTitle: 'Support Our Mission',
-      supportSub: 'Be part of meaningful social change.',
+      supportSub: 'Volunteer, contribute and make an impact.',
     },
   },
   sections: {

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Edit2, Plus, Trash2, X } from 'lucide-react';
 import { adminApi } from '../../api/adminApi.js';
 import { ConfirmModal } from '../../components/common/ConfirmModal.jsx';
-import { compressUploadImage } from '../../utils/imageResize.js';
+import { useAsyncImageUpload } from '../../hooks/useAsyncImageUpload.js';
+import { AsyncImageUploadField } from '../../components/admin/AsyncImageUploadField.jsx';
 
 const EMPTY_FORM = {
   title: '',
@@ -30,12 +31,11 @@ export function AdminYogaClassesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [imageFile, setImageFile] = useState(null);
   const [imageUrl, setImageUrl] = useState('');
-  const [preview, setPreview] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const uploader = useAsyncImageUpload({ folder: 'yoga-classes', maxWidth: 1600 });
 
   const load = () => {
     adminApi
@@ -51,9 +51,8 @@ export function AdminYogaClassesPage() {
   const openCreate = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
-    setImageFile(null);
     setImageUrl('');
-    setPreview('');
+    uploader.reset('');
     setError('');
     setModalOpen(true);
   };
@@ -79,15 +78,18 @@ export function AdminYogaClassesPage() {
       isPublished: cls.isPublished,
       registrationStatus: cls.registrationStatus,
     });
-    setImageFile(null);
     setImageUrl(cls.imageUrl || '');
-    setPreview(cls.imageUrl || '');
+    uploader.reset(cls.imageUrl || '');
     setError('');
     setModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (uploader.isBusy) {
+      setError('Please wait for the image upload to finish.');
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -95,10 +97,9 @@ export function AdminYogaClassesPage() {
       Object.entries(form).forEach(([k, v]) => {
         fd.append(k, v === null || v === undefined ? '' : String(v));
       });
-      if (imageFile) {
-        fd.append('image', imageFile);
-      } else if (imageUrl.trim() || editingId) {
-        fd.append('imageUrl', imageUrl.trim());
+      const finalUrl = uploader.uploadedUrl || imageUrl.trim();
+      if (finalUrl || editingId) {
+        fd.append('imageUrl', finalUrl);
       }
 
       if (editingId) {
@@ -232,6 +233,27 @@ export function AdminYogaClassesPage() {
                 <div className="rounded bg-red-50 px-3 py-2 text-xs text-red-800">{error}</div>
               )}
 
+              <div className="space-y-2">
+                <AsyncImageUploadField
+                  label="Class Image"
+                  uploader={uploader}
+                />
+                <div>
+                  <label className="text-[11px] font-medium text-muted">Or Image URL</label>
+                  <input
+                    type="url"
+                    placeholder="https://example.com/yoga-class.jpg"
+                    value={uploader.uploadedUrl || imageUrl}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setImageUrl(val);
+                      uploader.reset(val.trim());
+                    }}
+                    className="mt-1 w-full rounded border border-forest/25 px-3 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-xs font-semibold text-muted">Class Title (optional)</label>
@@ -361,74 +383,6 @@ export function AdminYogaClassesPage() {
                 />
               </div>
 
-              <div>
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-muted">Class Image (JPG/PNG/WebP)</label>
-                  {preview && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (preview.startsWith('blob:')) URL.revokeObjectURL(preview);
-                        setImageFile(null);
-                        setImageUrl('');
-                        setPreview('');
-                      }}
-                      className="text-[11px] font-medium text-red-600 hover:underline"
-                    >
-                      Remove image
-                    </button>
-                  )}
-                </div>
-                <div className="mt-1 flex h-40 items-center justify-center overflow-hidden rounded-lg border border-dashed border-forest/25 bg-ivory">
-                  {preview ? (
-                    <img src={preview} alt="Class preview" className="h-full w-full object-contain" />
-                  ) : (
-                    <span className="text-xs text-muted">No image selected</span>
-                  )}
-                </div>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) {
-                      setImageFile(null);
-                      return;
-                    }
-                    const optimized = await compressUploadImage(f, 1600).catch(() => f);
-                    setImageFile(optimized);
-                    setImageUrl('');
-                    setPreview((prev) => {
-                      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-                      return URL.createObjectURL(optimized);
-                    });
-                  }}
-                  className="mt-2 block w-full text-xs"
-                />
-                <div className="mt-2">
-                  <label className="text-[11px] font-medium text-muted">Or Image URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://example.com/yoga-class.jpg"
-                    value={imageUrl}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setImageUrl(val);
-                      if (val.trim()) {
-                        setImageFile(null);
-                        setPreview((prev) => {
-                          if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-                          return val.trim();
-                        });
-                      } else if (!imageFile) {
-                        setPreview('');
-                      }
-                    }}
-                    className="mt-1 w-full rounded border border-forest/25 px-3 py-1.5 text-xs"
-                  />
-                </div>
-              </div>
-
               <label className="flex items-center gap-2 text-xs font-semibold text-forest">
                 <input
                   type="checkbox"
@@ -442,8 +396,8 @@ export function AdminYogaClassesPage() {
                 <button type="button" onClick={() => setModalOpen(false)} className="btn-outline">
                   Cancel
                 </button>
-                <button type="submit" disabled={saving} className="btn-primary">
-                  {saving ? 'Saving...' : 'Save Yoga Class'}
+                <button type="submit" disabled={saving || uploader.isBusy} className="btn-primary">
+                  {saving ? 'Saving...' : uploader.isBusy ? 'Uploading image...' : 'Save Yoga Class'}
                 </button>
               </div>
             </form>

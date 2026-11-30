@@ -17,9 +17,9 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-forest/10 bg-white/95 backdrop-blur-md">
-      <div className="container-editorial flex h-[61px] items-center justify-between gap-2 sm:h-[69px] lg:gap-4">
+      <div className="container-editorial flex h-[60px] items-center justify-between gap-2 px-3 sm:h-[69px] sm:px-4 lg:gap-4 lg:px-0">
         <Link to="/" className="min-w-0 shrink lg:shrink-0" onClick={() => setMobileOpen(false)}>
-          <Logo className="h-9 w-9 sm:h-11 sm:w-11" />
+          <Logo className="h-[35px] w-[35px] sm:h-11 sm:w-11" />
         </Link>
 
         {/* Desktop Navigation */}
@@ -147,19 +147,19 @@ export function Header() {
           <button
             type="button"
             onClick={() => openDonationModal()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-gold px-2.5 py-2 text-xs font-semibold text-ink hover:bg-gold-hover sm:px-3"
+            className="inline-flex h-[33px] shrink-0 items-center gap-1 rounded-[6px] bg-gold px-2 text-[10.5px] font-semibold text-ink hover:bg-gold-hover sm:h-[38px] sm:gap-1.5 sm:px-2.5 sm:text-xs"
           >
-            <Heart className="h-3.5 w-3.5 shrink-0" />
-            <span>Donate</span>
+            <Heart className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+            <span className="whitespace-nowrap">Donate</span>
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-forest/20 text-forest hover:bg-ivory"
+            className="inline-flex h-[33px] w-[33px] shrink-0 items-center justify-center rounded-[6px] border border-forest/20 text-forest hover:bg-ivory sm:h-10 sm:w-10"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-[17px] w-[17px] sm:h-5 sm:w-5" /> : <Menu className="h-[17px] w-[17px] sm:h-5 sm:w-5" />}
           </button>
         </div>
       </div>

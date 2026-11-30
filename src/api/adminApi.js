@@ -7,6 +7,13 @@ export const adminApi = {
   changePassword: (payload) =>
     apiClient.post('/admin/auth/change-password', payload).then((r) => r.data),
   getDashboard: () => apiClient.get('/admin/dashboard').then((r) => r.data),
+  uploadImage: (formData, onUploadProgress) =>
+    apiClient
+      .post('/admin/upload-image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress,
+      })
+      .then((r) => r.data),
 
   // Homepage Carousel
   getPosters: () => apiClient.get('/admin/homepage/posters').then((r) => r.data),

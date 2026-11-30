@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Edit2, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Edit2, Plus, Trash2, X } from 'lucide-react';
 import { adminApi } from '../../api/adminApi.js';
 import { GALLERY_CATEGORIES } from '../../data/gallery.js';
 import { ConfirmModal } from '../../components/common/ConfirmModal.jsx';
-import { compressUploadImage } from '../../utils/imageResize.js';
+import { useAsyncImageUpload } from '../../hooks/useAsyncImageUpload.js';
+import { AsyncImageUploadField } from '../../components/admin/AsyncImageUploadField.jsx';
 
 const CATEGORIES = GALLERY_CATEGORIES.filter((c) => c !== 'All');
 
@@ -21,12 +22,11 @@ export function AdminGalleryPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [imageFile, setImageFile] = useState(null);
   const [imageUrl, setImageUrl] = useState('');
-  const [preview, setPreview] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const uploader = useAsyncImageUpload({ folder: 'gallery', maxWidth: 1600 });
 
   const load = () => {
     adminApi
@@ -42,9 +42,8 @@ export function AdminGalleryPage() {
   const openCreate = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
-    setImageFile(null);
     setImageUrl('');
-    setPreview('');
+    uploader.reset('');
     setError('');
     setModalOpen(true);
   };
@@ -58,17 +57,20 @@ export function AdminGalleryPage() {
       displayOrder: item.displayOrder || 0,
       isPublished: Boolean(item.isPublished),
     });
-    setImageFile(null);
     setImageUrl(item.imageUrl || '');
-    setPreview(item.imageUrl || '');
+    uploader.reset(item.imageUrl || '');
     setError('');
     setModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const trimmedUrl = imageUrl.trim();
-    if (!editingId && !imageFile && !trimmedUrl) {
+    if (uploader.isBusy) {
+      setError('Please wait for the image upload to finish.');
+      return;
+    }
+    const finalUrl = uploader.uploadedUrl || imageUrl.trim();
+    if (!finalUrl) {
       setError('Please upload an image or enter an image URL.');
       return;
     }
@@ -81,11 +83,7 @@ export function AdminGalleryPage() {
       fd.append('caption', form.caption);
       fd.append('displayOrder', String(form.displayOrder || 0));
       fd.append('isPublished', String(form.isPublished));
-      if (imageFile) {
-        fd.append('image', imageFile);
-      } else if (trimmedUrl) {
-        fd.append('imageUrl', trimmedUrl);
-      }
+      fd.append('imageUrl', finalUrl);
 
       if (editingId) {
         await adminApi.updateGalleryItem(editingId, fd);
@@ -204,49 +202,22 @@ export function AdminGalleryPage() {
                 <div className="rounded bg-red-50 px-3 py-2 text-xs text-red-800">{error}</div>
               )}
 
-              <div>
-                <label className="text-xs font-semibold text-muted">Photo *</label>
-                <div className="mt-1 flex h-40 items-center justify-center overflow-hidden rounded-lg border border-dashed border-forest/25 bg-ivory">
-                  {preview ? (
-                    <img src={preview} alt="Preview" className="h-full w-full object-contain" />
-                  ) : (
-                    <span className="text-xs text-muted">No image selected</span>
-                  )}
-                </div>
-                <label className="btn-outline mt-2 w-full cursor-pointer text-xs">
-                  <Upload className="h-3.5 w-3.5" />
-                  {preview ? 'Replace Image' : 'Upload Image'}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (f) {
-                        const optimized = await compressUploadImage(f, 1600).catch(() => f);
-                        setImageFile(optimized);
-                        setImageUrl('');
-                        setPreview((prev) => {
-                          if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-                          return URL.createObjectURL(optimized);
-                        });
-                      }
-                    }}
-                  />
-                </label>
-                <div className="mt-2">
+              <div className="space-y-2">
+                <AsyncImageUploadField
+                  label="Photo"
+                  required={!editingId}
+                  uploader={uploader}
+                />
+                <div>
                   <label className="text-[11px] font-medium text-muted">Or Image URL</label>
                   <input
                     type="url"
                     placeholder="https://example.com/photo.jpg"
-                    value={imageUrl}
+                    value={uploader.uploadedUrl || imageUrl}
                     onChange={(e) => {
                       const val = e.target.value;
                       setImageUrl(val);
-                      if (val.trim()) {
-                        setImageFile(null);
-                        setPreview(val.trim());
-                      }
+                      uploader.reset(val.trim());
                     }}
                     className="mt-1 w-full rounded border border-forest/25 px-3 py-1.5 text-xs"
                   />
@@ -312,8 +283,8 @@ export function AdminGalleryPage() {
                 <button type="button" onClick={() => setModalOpen(false)} className="btn-outline">
                   Cancel
                 </button>
-                <button type="submit" disabled={saving} className="btn-primary">
-                  {saving ? 'Saving...' : 'Save Photo'}
+                <button type="submit" disabled={saving || uploader.isBusy} className="btn-primary">
+                  {saving ? 'Saving...' : uploader.isBusy ? 'Uploading image...' : 'Save Photo'}
                 </button>
               </div>
             </form>

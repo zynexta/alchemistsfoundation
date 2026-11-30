@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Save, Upload } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { adminApi } from '../../api/adminApi.js';
 import { ConfirmModal } from '../../components/common/ConfirmModal.jsx';
-import { compressUploadImage } from '../../utils/imageResize.js';
+import { useAsyncImageUpload } from '../../hooks/useAsyncImageUpload.js';
+import { AsyncImageUploadField } from '../../components/admin/AsyncImageUploadField.jsx';
 
 export function AdminDonationSettingsPage() {
   const [settings, setSettings] = useState(null);
@@ -11,13 +12,12 @@ export function AdminDonationSettingsPage() {
   const [paymentInstructions, setPaymentInstructions] = useState('');
   const [donationsEnabled, setDonationsEnabled] = useState(true);
   const [isActive, setIsActive] = useState(false);
-  const [qrFile, setQrFile] = useState(null);
   const [qrImageUrl, setQrImageUrl] = useState('');
-  const [previewUrl, setPreviewUrl] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const qrUploader = useAsyncImageUpload({ folder: 'donation-qr', maxWidth: 1000 });
 
   useEffect(() => {
     adminApi.getDonationSettings().then((d) => {
@@ -29,11 +29,15 @@ export function AdminDonationSettingsPage() {
       setDonationsEnabled(Boolean(s.donationsEnabled));
       setIsActive(Boolean(s.isActive));
       setQrImageUrl(s.qrImageUrl || '');
-      setPreviewUrl(s.qrImageUrl || '');
+      qrUploader.reset(s.qrImageUrl || '');
     });
   }, []);
 
   const executeSave = async () => {
+    if (qrUploader.isBusy) {
+      setErr('Please wait for the QR image upload to finish.');
+      return;
+    }
     setSaving(true);
     setMsg('');
     setErr('');
@@ -44,17 +48,15 @@ export function AdminDonationSettingsPage() {
       fd.append('paymentInstructions', paymentInstructions);
       fd.append('donationsEnabled', String(donationsEnabled));
       fd.append('isActive', String(isActive));
-      if (qrFile) {
-        fd.append('qrImage', qrFile);
-      } else if (qrImageUrl.trim()) {
-        fd.append('qrImageUrl', qrImageUrl.trim());
+      const finalQrUrl = qrUploader.uploadedUrl || qrImageUrl.trim();
+      if (finalQrUrl) {
+        fd.append('qrImageUrl', finalQrUrl);
       }
 
       const res = await adminApi.updateDonationSettings(fd);
       setSettings(res.settings);
-      setPreviewUrl(res.settings.qrImageUrl || '');
       setQrImageUrl(res.settings.qrImageUrl || '');
-      setQrFile(null);
+      qrUploader.reset(res.settings.qrImageUrl || '');
       setMsg('Donation QR settings updated and live.');
     } catch (error) {
       setErr(error.response?.data?.message || 'Failed to update settings.');
@@ -66,7 +68,11 @@ export function AdminDonationSettingsPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (isActive && (qrFile || !settings?.isActive)) {
+    if (qrUploader.isBusy) {
+      setErr('Please wait for the QR image upload to finish.');
+      return;
+    }
+    if (isActive && (qrUploader.uploadedUrl !== settings?.qrImageUrl || !settings?.isActive)) {
       setConfirmOpen(true);
     } else {
       executeSave();
@@ -104,49 +110,19 @@ export function AdminDonationSettingsPage() {
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase text-muted">UPI QR Code Preview</div>
-            <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-forest/25 bg-ivory p-4">
-              {previewUrl ? (
-                <img src={previewUrl} alt="UPI QR Preview" className="max-h-full object-contain" />
-              ) : (
-                <span className="text-xs text-muted">No QR code uploaded</span>
-              )}
-            </div>
-            <label className="btn-outline w-full cursor-pointer text-xs">
-              <Upload className="h-3.5 w-3.5" />
-              {previewUrl ? 'Replace QR Image' : 'Upload QR Image'}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0];
-                  if (f) {
-                    const optimized = await compressUploadImage(f, 1000).catch(() => f);
-                    setQrFile(optimized);
-                    setQrImageUrl('');
-                    setPreviewUrl((prev) => {
-                      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-                      return URL.createObjectURL(optimized);
-                    });
-                  }
-                }}
-              />
-            </label>
+            <AsyncImageUploadField
+              label="UPI QR Code"
+              uploader={qrUploader}
+              previewAspectClass="h-56"
+            />
             <input
               type="url"
               placeholder="Or QR Image URL (https://...)"
-              value={qrImageUrl}
+              value={qrUploader.uploadedUrl || qrImageUrl}
               onChange={(e) => {
                 const val = e.target.value;
                 setQrImageUrl(val);
-                if (val.trim()) {
-                  setQrFile(null);
-                  setPreviewUrl((prev) => {
-                    if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-                    return val.trim();
-                  });
-                }
+                qrUploader.reset(val.trim());
               }}
               className="w-full rounded border border-forest/25 px-3 py-1.5 text-xs"
             />
@@ -212,9 +188,9 @@ export function AdminDonationSettingsPage() {
         </div>
 
         <div className="flex justify-end border-t border-forest/10 pt-4">
-          <button type="submit" disabled={saving} className="btn-primary">
+          <button type="submit" disabled={saving || qrUploader.isBusy} className="btn-primary">
             <Save className="h-4 w-4" />
-            {saving ? 'Saving...' : 'Save Donation Settings'}
+            {saving ? 'Saving...' : qrUploader.isBusy ? 'Uploading QR...' : 'Save Donation Settings'}
           </button>
         </div>
       </form>

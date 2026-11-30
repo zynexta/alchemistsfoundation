@@ -1,62 +1,66 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Save, Trash2, Upload } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp, Save, Trash2 } from 'lucide-react';
 import { adminApi } from '../../api/adminApi.js';
 import { ConfirmModal } from '../../components/common/ConfirmModal.jsx';
 import { resizePosterImage } from '../../utils/imageResize.js';
+import { useAsyncImageUpload } from '../../hooks/useAsyncImageUpload.js';
+import { AsyncImageUploadField } from '../../components/admin/AsyncImageUploadField.jsx';
 
 function PosterCard({ poster, onSaved, onDeleteRequest, onMove, index, total }) {
   const [altText, setAltText] = useState(poster.altText || '');
   const [targetUrl, setTargetUrl] = useState(poster.targetUrl || '');
   const [isActive, setIsActive] = useState(Boolean(poster.isActive));
-  const [desktopFile, setDesktopFile] = useState(null);
-  const [mobileFile, setMobileFile] = useState(null);
   const [desktopUrl, setDesktopUrl] = useState(poster.desktopImageUrl || '');
   const [mobileUrl, setMobileUrl] = useState(poster.mobileImageUrl || '');
-  const [desktopPreview, setDesktopPreview] = useState(poster.desktopImageUrl || '');
-  const [mobilePreview, setMobilePreview] = useState(poster.mobileImageUrl || '');
-  const [progress, setProgress] = useState(0);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+
+  const transformDesktop = useCallback((f) => resizePosterImage(f, 1920, 800), []);
+  const transformMobile = useCallback((f) => resizePosterImage(f, 1080, 1350), []);
+
+  const desktopUploader = useAsyncImageUpload({
+    folder: 'homepage-posters',
+    transformFile: transformDesktop,
+  });
+  const mobileUploader = useAsyncImageUpload({
+    folder: 'homepage-posters',
+    transformFile: transformMobile,
+  });
 
   useEffect(() => {
     setAltText(poster.altText || '');
     setTargetUrl(poster.targetUrl || '');
     setIsActive(Boolean(poster.isActive));
-    setDesktopPreview(poster.desktopImageUrl || '');
-    setMobilePreview(poster.mobileImageUrl || '');
     setDesktopUrl(poster.desktopImageUrl || '');
     setMobileUrl(poster.mobileImageUrl || '');
-    setDesktopFile(null);
-    setMobileFile(null);
+    desktopUploader.reset(poster.desktopImageUrl || '');
+    mobileUploader.reset(poster.mobileImageUrl || '');
   }, [poster]);
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (desktopUploader.isBusy || mobileUploader.isBusy) {
+      setErr('Please wait for image uploads to finish before saving.');
+      return;
+    }
     setSaving(true);
     setMsg('');
     setErr('');
-    setProgress(0);
     try {
       const fd = new FormData();
       fd.append('altText', altText);
       fd.append('targetUrl', targetUrl);
       fd.append('isActive', String(isActive));
       fd.append('displayOrder', String(poster.displayOrder));
-      if (desktopFile) {
-        fd.append('desktopImage', desktopFile);
-      } else if (desktopUrl.trim()) {
-        fd.append('desktopImageUrl', desktopUrl.trim());
+      const finalDesktop = desktopUploader.uploadedUrl || desktopUrl.trim();
+      const finalMobile = mobileUploader.uploadedUrl || mobileUrl.trim();
+      if (finalDesktop) {
+        fd.append('desktopImageUrl', finalDesktop);
       }
-      if (mobileFile) {
-        fd.append('mobileImage', mobileFile);
-      } else {
-        fd.append('mobileImageUrl', mobileUrl.trim());
-      }
+      fd.append('mobileImageUrl', finalMobile);
 
-      const res = await adminApi.savePoster(poster.slotNumber, fd, (evt) => {
-        if (evt.total) setProgress(Math.round((evt.loaded / evt.total) * 100));
-      });
+      const res = await adminApi.savePoster(poster.slotNumber, fd);
       setMsg('Poster saved successfully.');
       onSaved(res.poster);
     } catch (error) {
@@ -137,56 +141,17 @@ function PosterCard({ poster, onSaved, onDeleteRequest, onMove, index, total }) 
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         {/* Desktop Image */}
         <div className="space-y-2">
-          <div className="text-xs font-semibold uppercase text-muted">
-            Desktop Poster (1920 × 800 recommended)
-          </div>
-          <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg border border-dashed border-forest/25 bg-ivory">
-            {desktopPreview ? (
-              <img
-                src={desktopPreview}
-                alt="Desktop preview"
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <span className="text-xs text-muted">No desktop poster uploaded</span>
-            )}
-          </div>
-          <label className="btn-outline w-full cursor-pointer text-xs">
-            <Upload className="h-3.5 w-3.5" />
-            {desktopPreview ? 'Replace Desktop Poster' : 'Upload Desktop Poster'}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (f) {
-                  try {
-                    const resized = await resizePosterImage(f, 1920, 800);
-                    setDesktopFile(resized);
-                    setDesktopUrl('');
-                    setDesktopPreview((prev) => {
-                      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-                      return URL.createObjectURL(resized);
-                    });
-                    setErr('');
-                  } catch {
-                    setErr('Could not process desktop image.');
-                  }
-                }
-              }}
-            />
-          </label>
+          <AsyncImageUploadField
+            label="Desktop Poster (1920 × 800 recommended)"
+            uploader={desktopUploader}
+          />
           <input
             type="url"
             placeholder="Or Desktop Image URL (https://...)"
-            value={desktopUrl}
+            value={desktopUploader.uploadedUrl || desktopUrl}
             onChange={(e) => {
               setDesktopUrl(e.target.value);
-              if (e.target.value.trim()) {
-                setDesktopFile(null);
-                setDesktopPreview(e.target.value.trim());
-              }
+              desktopUploader.reset(e.target.value.trim());
             }}
             className="w-full rounded border border-forest/25 px-3 py-1.5 text-xs"
           />
@@ -194,58 +159,18 @@ function PosterCard({ poster, onSaved, onDeleteRequest, onMove, index, total }) 
 
         {/* Mobile Image */}
         <div className="space-y-2">
-          <div className="text-xs font-semibold uppercase text-muted">
-            Mobile Poster (1080 × 1350 optional)
-          </div>
-          <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg border border-dashed border-forest/25 bg-ivory">
-            {mobilePreview ? (
-              <img
-                src={mobilePreview}
-                alt="Mobile preview"
-                className="h-full w-auto object-contain"
-              />
-            ) : (
-              <span className="text-xs text-muted">Optional — uses desktop if empty</span>
-            )}
-          </div>
-          <label className="btn-outline w-full cursor-pointer text-xs">
-            <Upload className="h-3.5 w-3.5" />
-            {mobilePreview ? 'Replace Mobile Poster' : 'Upload Mobile Poster'}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (f) {
-                  try {
-                    const resized = await resizePosterImage(f, 1080, 1350);
-                    setMobileFile(resized);
-                    setMobileUrl('');
-                    setMobilePreview((prev) => {
-                      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-                      return URL.createObjectURL(resized);
-                    });
-                    setErr('');
-                  } catch {
-                    setErr('Could not process mobile image.');
-                  }
-                }
-              }}
-            />
-          </label>
+          <AsyncImageUploadField
+            label="Mobile Poster (1080 × 1350 optional)"
+            uploader={mobileUploader}
+            helpText="Optional — uses desktop poster if empty."
+          />
           <input
             type="url"
             placeholder="Or Mobile Image URL (https://...)"
-            value={mobileUrl}
+            value={mobileUploader.uploadedUrl || mobileUrl}
             onChange={(e) => {
               setMobileUrl(e.target.value);
-              if (e.target.value.trim()) {
-                setMobileFile(null);
-                setMobilePreview(e.target.value.trim());
-              } else if (!mobileFile) {
-                setMobilePreview('');
-              }
+              mobileUploader.reset(e.target.value.trim());
             }}
             className="w-full rounded border border-forest/25 px-3 py-1.5 text-xs"
           />
@@ -279,12 +204,6 @@ function PosterCard({ poster, onSaved, onDeleteRequest, onMove, index, total }) 
         </div>
       </div>
 
-      {saving && progress > 0 && (
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded bg-ivory">
-          <div className="h-full bg-gold transition-all" style={{ width: `${progress}%` }} />
-        </div>
-      )}
-
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-forest/10 pt-4">
         <button
           type="button"
@@ -296,9 +215,17 @@ function PosterCard({ poster, onSaved, onDeleteRequest, onMove, index, total }) 
           Remove Poster
         </button>
 
-        <button type="submit" disabled={saving} className="btn-primary text-xs">
+        <button
+          type="submit"
+          disabled={saving || desktopUploader.isBusy || mobileUploader.isBusy}
+          className="btn-primary text-xs"
+        >
           <Save className="h-3.5 w-3.5" />
-          {saving ? 'Saving...' : 'Save Changes'}
+          {saving
+            ? 'Saving...'
+            : desktopUploader.isBusy || mobileUploader.isBusy
+              ? 'Uploading image...'
+              : 'Save Changes'}
         </button>
       </div>
     </form>
