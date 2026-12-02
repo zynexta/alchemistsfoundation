@@ -38,6 +38,11 @@ export const en = {
       supportTitle: 'Support Our Mission',
       supportSub: 'Volunteer, contribute and make an impact.',
     },
+    pillars: {
+      vision: 'ABOUT US',
+      mission: 'OUR VISION',
+      purpose: 'OUR COURSES',
+    },
   },
   sections: {
     whoWeAreEyebrow: 'WHO WE ARE',

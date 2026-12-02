@@ -38,6 +38,11 @@ export const ml = {
       supportTitle: 'ഞങ്ങളുടെ ദൗത്യത്തെ പിന്തുണയ്ക്കുക',
       supportSub: 'വോളന്റിയറാകൂ, സംഭാവന ചെയ്യൂ, മാറ്റം സൃഷ്ടിക്കൂ.',
     },
+    pillars: {
+      vision: 'ഞങ്ങളെക്കുറിച്ച്',
+      mission: 'ഞങ്ങളുടെ വീക്ഷണം',
+      purpose: 'ഞങ്ങളുടെ കോഴ്സുകൾ',
+    },
   },
   sections: {
     whoWeAreEyebrow: 'ഞങ്ങൾ ആരാണ്',

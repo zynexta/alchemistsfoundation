@@ -223,7 +223,7 @@ export function HomePage() {
       </section>
 
       {/* 05. Our Mission & Vision */}
-      <section className="border-y border-forest/10 bg-ivory py-16 sm:py-20">
+      <section id="our-vision" className="scroll-mt-20 border-y border-forest/10 bg-ivory py-16 sm:py-20">
         <div className="container-editorial">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-leaf">
